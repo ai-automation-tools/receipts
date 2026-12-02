@@ -20,6 +20,9 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 **Added**
 - Roadmap: **Say when a cited page is paywalled**, at the end of the next slices. From the 2026-11-27 roadmap refresh: since May 2026 Google flags and surfaces links from publications a user subscribes to in AI Overviews, and Receipts reads every cited page logged out, so a claim on a paywalled page reads `not located` with no hint why. *After public release*
 
+**Fixed**
+- The demo's two text boxes use 16px text (was the page's 15px), so iOS no longer zooms the page when you tap into one. Found by the org's live site checks (`usable on a phone`).
+
 ## 2026-11-25
 
 **Changed**
