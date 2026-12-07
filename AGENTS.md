@@ -33,7 +33,10 @@ Full spec: `docs/product/spec.md`. Slice order: `docs/product/build-plan.md`. De
   manifest is MV3 and copies the folder to `dist/extension/`, which is what gets loaded in
   `chrome://extensions`. The build copies `src/matcher.js` into the extension too, so the
   extension runs the same file the eval scores. It also copies `site/` to `dist/site/` with
-  `src/matcher.js` beside it; `site/` itself never holds a copy of the matcher.
+  `src/matcher.js` beside it; `site/` itself never holds a copy of the matcher. And it writes
+  `dist/firefox/` (`buildFirefox`): the extension again with the manifest Firefox takes
+  (`background.scripts` in place of `service_worker`, a gecko add-on ID, `data_collection_permissions`
+  `none`), loaded from `about:debugging`. The popup calls `browser ?? chrome` for that reason.
 - The check flow: `content.js` (a classic script, since content scripts can't be modules) reads
   the overview into pieces of text with the links cited after them; `background.js` (the module
   service worker, importing `./matcher.js`) splits them into claims, fetches and scores; the
@@ -91,7 +94,7 @@ Carried from the spec. If a roadmap item seems to need one of these, stop and fl
 - **An LLM or NLI model**, in the browser or remote, until the eval proves lexical matching
   isn't enough and ADR-001 is amended (post-MVP P2).
 - **Bing Copilot, Perplexity, ChatGPT search or Google AI Mode.** Google AI Overviews only.
-- **Firefox or Safari builds** before release.
+- **Safari builds.** (Firefox got one after release, roadmap P1.)
 - **Check history, sync, accounts, or a server of any kind.**
 - **Fetching pages with the user's cookies.** Logged out only.
 - **"True" or "false" verdicts.** Receipts only says whether the cited page contains the

@@ -112,6 +112,7 @@ back the claim. `npm run eval` fails, and so does CI, when flag precision drops 
 |:---|:---|
 | **Matcher with published accuracy** | Done (Slices 0-2): `src/matcher.js`, a 50-pair labeled eval, thresholds tuned on it, and a CI gate on flag and `conflict` precision. |
 | **Extension check flow** | Built (Slices 3-4): the content script reads the overview and its cited links, the service worker fetches each cited page logged out (8 s, 600,000 characters) and scores it with the matcher, and the popup lists flagged claims first with the passage, domain and figures, and copies a plain-text report. Tested on six saved Google pages, with a test that fails on any request to a page the overview doesn't cite. |
+| **Firefox build** | Built (P1): `npm run build` also writes `dist/firefox/`, the same files with a Firefox manifest, and the test that fails on any request to a page the overview doesn't cite runs over both builds. Not yet tried in a real Firefox. |
 | **Try-it demo** | Built (Slice 5): [`site/`](site/index.html), published by `.github/workflows/pages.yml` to [receipts-demo.ai-automation-tools.dev](https://receipts-demo.ai-automation-tools.dev/). Paste a claim and its source, or pick one of three examples, and run the same matcher in your browser, offline after the first load. |
 
 ## 🚀 Build and load it
@@ -120,14 +121,29 @@ You need Node 22 or newer and npm.
 
 ```bash
 npm ci          # install the dev dependencies (lint and test tooling only; the extension has none)
-npm run build   # check the manifest is MV3, copy src/extension/ and src/matcher.js to dist/extension/,
-                # and site/ with src/matcher.js to dist/site/ (the demo)
+npm run build   # check the manifest is MV3, copy src/extension/ and src/matcher.js to dist/extension/
+                # (Chrome and Edge) and dist/firefox/ (Firefox), and site/ with src/matcher.js to
+                # dist/site/ (the demo)
 ```
+
+In Chrome or Edge:
 
 1. Open `chrome://extensions` in Chrome, or `edge://extensions` in Edge.
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `dist/extension/` folder.
 4. After each `npm run build`, click the reload icon on the Receipts card.
+
+In Firefox 142 or newer:
+
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on…** and choose `dist/firefox/manifest.json`.
+3. After each `npm run build`, click **Reload** on the Receipts entry. Firefox drops a temporary
+   add-on when it closes, so load it again next time.
+
+The Firefox build is the same code with the manifest Firefox takes: `background.js` runs as an
+event page (Firefox has no extension service workers), and the manifest carries an add-on ID and
+declares that Receipts collects no data. Its tests run in Node like the Chrome build's, and
+Mozilla's `addons-linter` passes it, but it hasn't been tried in a real Firefox yet.
 
 To try the demo locally, serve `dist/site/` with any static file server (it loads ES modules,
 so opening the file directly won't work), for example `python -m http.server -d dist/site`, and
@@ -157,7 +173,7 @@ CI runs these on every pull request, and all of them must pass:
 ```bash
 npm run lint    # ESLint
 npm test        # node:test, offline
-npm run build   # writes dist/extension/ and dist/site/
+npm run build   # writes dist/extension/, dist/firefox/ and dist/site/
 npm run eval    # the accuracy table above; exits non-zero under the precision gate
 ```
 
@@ -176,7 +192,7 @@ for one:
   it isn't enough.
 - **Other AI answers**: Bing Copilot, Perplexity, ChatGPT search or Google AI Mode. Google AI
   Overviews only.
-- **Firefox or Safari builds** before the first release.
+- **A Safari build.** Firefox has one; see [Build and load it](#-build-and-load-it).
 - **Check history, sync, accounts, or a server** of any kind.
 - **Fetching pages with your cookies.** Cited pages are fetched logged out.
 - **A daily check cap, Pro tier, payments or licences.** It's free and MIT.
