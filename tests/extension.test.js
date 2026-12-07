@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import vm from "node:vm";
 import { parseHTML } from "linkedom";
-import { build } from "../scripts/build.js";
+import { build, buildFirefox } from "../scripts/build.js";
 import { flaggedFirst, reportText } from "../src/extension/popup.js";
 
 const extension = new URL("../src/extension/", import.meta.url);
@@ -22,10 +22,15 @@ vm.runInNewContext(read(new URL("content.js", extension)), content);
 const extract = (html) => JSON.parse(JSON.stringify(content.extractOverview(parseHTML(html).document)));
 
 let sw; // the built service worker module
+const builds = {}; // the background script of each browser's build, for the network test
 before(async () => {
-  const outDir = join(mkdtempSync(join(tmpdir(), "receipts-")), "extension");
-  build(outDir);
-  sw = await import(pathToFileURL(join(outDir, "background.js")).href);
+  const dir = mkdtempSync(join(tmpdir(), "receipts-"));
+  for (const [name, make] of [["chrome", build], ["firefox", buildFirefox]]) {
+    const { outDir, manifest } = make(join(dir, name));
+    const script = manifest.background.service_worker ?? manifest.background.scripts[0];
+    builds[name] = await import(pathToFileURL(join(outDir, script)).href);
+  }
+  sw = builds.chrome;
 });
 
 const pages = readdirSync(google).filter((f) => f.endsWith(".html")).sort();
@@ -157,8 +162,10 @@ test("checkClaims takes the best status over a claim's cited pages, with its dom
   assert.equal(c.status, "unreachable");
 });
 
-// ADR-001: a check on every saved page requests only the pages its overview cites, each once, logged out.
-test("a check contacts no host but the cited pages", async (t) => {
+// ADR-001: a check on every saved page requests only the pages its overview cites, each once,
+// logged out, in the Chrome and Edge build and the Firefox build alike.
+for (const browser of ["chrome", "firefox"]) test(`a check contacts no host but the cited pages (${browser} build)`, async (t) => {
+  const sw = builds[browser];
   const marsFacts = read(new URL("fixtures/eval/pages/nasa-mars-facts.txt", import.meta.url));
   const { fetch, requests } = recorder({
     // A stand-in: the sentence Google's source card quotes from this page, with the metric figure.

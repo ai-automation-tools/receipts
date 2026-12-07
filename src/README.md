@@ -13,7 +13,7 @@
 
 | Path | What's inside |
 |:---|:---|
-| [**extension/**](extension/manifest.json) | The unpacked extension; `npm run build` copies it to `dist/extension/`. `content.js` reads the AI Overview and its cited links on a Google results page (a classic script, as content scripts must be). `background.js`, the service worker, splits the overview into claims, fetches each cited page logged out and scores it with the matcher. `popup.html` and `popup.js` ask for host access on the first Check and list the results, flagged first. |
+| [**extension/**](extension/manifest.json) | The unpacked extension; `npm run build` copies it to `dist/extension/` (Chrome and Edge) and to `dist/firefox/` with a Firefox manifest. `content.js` reads the AI Overview and its cited links on a Google results page (a classic script, as content scripts must be). `background.js`, the service worker, splits the overview into claims, fetches each cited page logged out and scores it with the matcher. `popup.html` and `popup.js` ask for host access on the first Check and list the results, flagged first. |
 | [**matcher.js**](matcher.js) | `score(claim, pageText) -> { status, passage, figures }`: the closest passage of up to three sentences by shared word stems, then its figures against the claim's. `npm run build` copies it into the extension. |
 
 `matcher.js` stays a plain ES module with no dependencies, no DOM and no `chrome.*`, because
