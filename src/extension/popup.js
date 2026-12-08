@@ -2,6 +2,9 @@
 // Check, hands the overview to the service worker and lists what came back, flagged claims
 // first. Page text only ever reaches the popup as textContent.
 
+// The promise-based extension API: `browser` in Firefox, `chrome` in Chrome and Edge.
+const ext = globalThis.browser ?? globalThis.chrome;
+
 export const NOTE = {
   found: "The cited page has a matching passage.",
   conflict: "The cited page has a close passage with a different figure.",
@@ -63,9 +66,9 @@ async function init() {
   const list = document.getElementById("results");
   const say = (text) => (message.textContent = text);
 
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const [tab] = await ext.tabs.query({ active: true, currentWindow: true });
   // No answer means the content script isn't there: not a Google results page.
-  const overview = await chrome.tabs.sendMessage(tab.id, { type: "extract" }).catch(() => null);
+  const overview = await ext.tabs.sendMessage(tab.id, { type: "extract" }).catch(() => null);
   if (!overview?.found) return say("This page has no Google AI Overview, so there is nothing to check.");
   if (!overview.pieces.length) return say("This AI Overview cites no pages, so there is nothing to check.");
   say("AI Overview found. Check fetches the pages it cites, logged out, and looks for each claim in them.");
@@ -73,7 +76,7 @@ async function init() {
 
   let results = [];
   check.addEventListener("click", async () => {
-    const granted = await chrome.permissions.request({ origins: ["https://*/*"] }).catch(() => false);
+    const granted = await ext.permissions.request({ origins: ["https://*/*"] }).catch(() => false);
     if (!granted) {
       return say("Nothing was checked. Receipts needs access to the pages Google cited to fetch them. Click Check to be asked again.");
     }
@@ -81,7 +84,7 @@ async function init() {
     copy.hidden = true;
     list.replaceChildren();
     say("Checking the cited pages…");
-    results = (await chrome.runtime.sendMessage({ type: "check", pieces: overview.pieces })) ?? [];
+    results = (await ext.runtime.sendMessage({ type: "check", pieces: overview.pieces })) ?? [];
     check.disabled = false;
     if (!results.length) return say("The overview has no claim of six or more words with a cited page.");
     const flagged = results.filter((r) => r.status !== "found").length;
@@ -99,4 +102,4 @@ async function init() {
   });
 }
 
-if (globalThis.chrome?.tabs) init();
+if (ext?.tabs) init();
