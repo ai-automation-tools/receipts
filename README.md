@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/README.md"><strong>Explore the docs »</strong></a>
+  <a href="https://receipts.ai-automation-tools.dev/docs/"><strong>Explore the docs »</strong></a>
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@
 ---
 
 > [!WARNING]
-> **Not in the Chrome Web Store yet.** Build it and load it unpacked (below). The check flow is
+> **Not in the Chrome Web Store yet.** Build it and load it unpacked ([quick start](#-quick-start)). The check flow is
 > tested on six saved Google results pages; Google changes its markup, so if Check says a page
 > with an AI Overview has none, please [open an issue](https://github.com/ai-automation-tools/receipts/issues).
 
@@ -57,6 +57,8 @@ each claim by shared words and figures. Every claim gets one of four statuses:
 
 There's no model, no API key, no account and no server. Nothing leaves your browser except the
 requests for the cited pages.
+
+<a id="privacy"></a>
 
 ## 🔒 Privacy
 
@@ -81,6 +83,8 @@ The extension will never ask for a permission this table doesn't list:
 `tests/permissions.test.js` fails if the manifest gains one, and [SECURITY.md](SECURITY.md)
 counts it as a vulnerability. Cited `http://` pages show as `unreachable`, because the host
 permission covers `https://` only.
+
+<a id="accuracy"></a>
 
 ## 🎯 Measured accuracy
 
@@ -111,60 +115,32 @@ back the claim. `npm run eval` fails, and so does CI, when flag precision drops 
 | Feature | Status |
 |:---|:---|
 | **Matcher with published accuracy** | Done (Slices 0-2): `src/matcher.js`, a 50-pair labeled eval, thresholds tuned on it, and a CI gate on flag and `conflict` precision. |
-| **Extension check flow** | Built (Slices 3-4): the content script reads the overview and its cited links, the service worker fetches each cited page logged out (8 s, 600,000 characters) and scores it with the matcher, and the popup lists flagged claims first with the passage, domain and figures, and copies a plain-text report. Tested on six saved Google pages, with a test that fails on any request to a page the overview doesn't cite. |
-| **Firefox build** | Built (P1): `npm run build` also writes `dist/firefox/`, the same files with a Firefox manifest, and the test that fails on any request to a page the overview doesn't cite runs over both builds. Not yet tried in a real Firefox. |
+| **[Extension check flow](https://receipts.ai-automation-tools.dev/docs/checking.html)** | Built (Slices 3-4): the content script reads the overview and its cited links, the service worker fetches each cited page logged out (8 s, 600,000 characters) and scores it with the matcher, and the popup lists flagged claims first with the passage, domain and figures, and copies a plain-text report. Tested on six saved Google pages, with a test that fails on any request to a page the overview doesn't cite. |
+| **[Firefox build](https://receipts.ai-automation-tools.dev/docs/setup.html#load-it-in-firefox)** | Built (P1): `npm run build` also writes `dist/firefox/`, the same files with a Firefox manifest, and the test that fails on any request to a page the overview doesn't cite runs over both builds. Not yet tried in a real Firefox. |
 | **Try-it demo** | Built (Slice 5): [`site/`](site/index.html), published by `.github/workflows/pages.yml` to [receipts-demo.ai-automation-tools.dev](https://receipts-demo.ai-automation-tools.dev/). Paste a claim and its source, or pick one of three examples, and run the same matcher in your browser, offline after the first load. |
 
-## 🚀 Build and load it
+## 🚀 Quick start
 
-You need Node 22 or newer and npm.
+Not in the Chrome Web Store yet: build it and load it unpacked. You need Node 22 or newer and npm.
 
 ```bash
 npm ci          # install the dev dependencies (lint and test tooling only; the extension has none)
-npm run build   # check the manifest is MV3, copy src/extension/ and src/matcher.js to dist/extension/
-                # (Chrome and Edge) and dist/firefox/ (Firefox), and site/ with src/matcher.js to
-                # dist/site/ (the demo)
+npm run build   # writes dist/extension/ (Chrome and Edge), dist/firefox/ and dist/site/ (the demo)
 ```
 
-In Chrome or Edge:
+Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load
+unpacked** and choose `dist/extension/`. Then search Google, click the Receipts icon and click
+**Check**. Firefox, updating and the demo are in [Install](https://receipts.ai-automation-tools.dev/docs/setup.html).
 
-1. Open `chrome://extensions` in Chrome, or `edge://extensions` in Edge.
-2. Turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `dist/extension/` folder.
-4. After each `npm run build`, click the reload icon on the Receipts card.
+### 📖 The docs
 
-In Firefox 142 or newer:
+The user docs live at **[receipts.ai-automation-tools.dev/docs](https://receipts.ai-automation-tools.dev/docs/)**:
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on…** and choose `dist/firefox/manifest.json`.
-3. After each `npm run build`, click **Reload** on the Receipts entry. Firefox drops a temporary
-   add-on when it closes, so load it again next time.
-
-The Firefox build is the same code with the manifest Firefox takes: `background.js` runs as an
-event page (Firefox has no extension service workers), and the manifest carries an add-on ID and
-declares that Receipts collects no data. Its tests run in Node like the Chrome build's, and
-Mozilla's `addons-linter` passes it, but it hasn't been tried in a real Firefox yet.
-
-To try the demo locally, serve `dist/site/` with any static file server (it loads ES modules,
-so opening the file directly won't work), for example `python -m http.server -d dist/site`, and
-open `http://localhost:8000/`.
-
-### Use it
-
-1. Search Google for something factual and wait for the AI Overview. If it has **Show more**,
-   click it, so every claim is on the page.
-2. Click the Receipts icon in the toolbar. On a page with no AI Overview, the popup says so and
-   Check stays disabled.
-3. Click **Check**. The first time, the browser asks to let Receipts read and change data on
-   all `https://` sites; that is how it fetches the cited pages. Decline, and nothing is checked.
-4. The popup lists each claim (sentences of six or more words, at most 15) with its status and
-   the cited page's domain, flagged claims first: the passage it found, both figures on a
-   `conflict`, and "no close passage found in the pages Google cited" for `not located`. A claim
-   citing several pages gets the best status any of them gives. A citation chip that reads
-   "Space +4" counts as its first source only: the other four aren't links on the page until
-   you open the chip.
-5. **Copy report** puts a plain-text summary on the clipboard: the query, the date, and each
-   claim with its status, domain and passage.
+| Page | What's on it |
+|:---|:---|
+| [Install](https://receipts.ai-automation-tools.dev/docs/setup.html) | Build from source, load it in Chrome, Edge or Firefox, update it, run the demo locally |
+| [Check an overview](https://receipts.ai-automation-tools.dev/docs/checking.html) | Run a check, allow access to the cited pages, read each status, copy the report |
+| [Limits and troubleshooting](https://receipts.ai-automation-tools.dev/docs/troubleshooting.html) | No overview found, missing claims, unreachable pages, a `not located` you didn't expect |
 
 ### Contributor checks
 
@@ -180,6 +156,8 @@ npm run eval    # the accuracy table above; exits non-zero under the precision g
 After any change to `src/matcher.js`, run `npm run eval -- --readme` to rewrite the table above
 and commit it, or `npm test` fails.
 
+<a id="wont"></a>
+
 ## ⚠️ What it won't do
 
 Receipts says whether the cited page contains the sentence. It doesn't say whether the
@@ -192,7 +170,7 @@ for one:
   it isn't enough.
 - **Other AI answers**: Bing Copilot, Perplexity, ChatGPT search or Google AI Mode. Google AI
   Overviews only.
-- **A Safari build.** Firefox has one; see [Build and load it](#-build-and-load-it).
+- **A Safari build.** Firefox has one; see [Install](https://receipts.ai-automation-tools.dev/docs/setup.html#load-it-in-firefox).
 - **Check history, sync, accounts, or a server** of any kind.
 - **Fetching pages with your cookies.** Cited pages are fetched logged out.
 - **A daily check cap, Pro tier, payments or licences.** It's free and MIT.
@@ -203,7 +181,7 @@ The source of this list is the [spec](docs/product/spec.md).
 
 | Section | What's inside |
 |:---|:---|
-| [**📚 docs/**](docs/README.md) | The roadmap, changelog, product spec, build plan and ADRs. |
+| [**📚 docs/**](docs/README.md) | The roadmap, changelog, product spec, build plan and ADRs. The user docs are on [the docs site](https://receipts.ai-automation-tools.dev/docs/). |
 | [**🧩 src/**](src/README.md) | The extension source and the matcher it shares with the demo and the eval. |
 | [**🌐 site/**](site/index.html) | The paste-in demo GitHub Pages serves: the page, its script, three canned examples and an offline cache. The build adds `src/matcher.js`. |
 | [**🔒 SECURITY.md**](SECURITY.md) | How to report a vulnerability, and what counts as one here. |
@@ -211,5 +189,5 @@ The source of this list is the [spec](docs/product/spec.md).
 ---
 
 <p align="center">
-  <a href="docs/README.md">Docs</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">MIT License</a>
+  <a href="https://receipts.ai-automation-tools.dev/docs/">Docs</a> · <a href="SECURITY.md">Security</a> · <a href="LICENSE">MIT License</a>
 </p>

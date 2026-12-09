@@ -14,6 +14,12 @@
 
 ---
 
+> [!TIP]
+> **Looking for how to use Receipts?** The user docs (install, checking an overview, the
+> statuses, limits and troubleshooting) are on the docs site:
+> [receipts.ai-automation-tools.dev/docs](https://receipts.ai-automation-tools.dev/docs/).
+> This folder holds the project's own records.
+
 ## 🗺️ Planning
 
 | Document | What's inside |
