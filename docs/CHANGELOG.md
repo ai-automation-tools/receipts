@@ -21,6 +21,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 - CI and Pages run on Node 24 actions: `actions/checkout@v6`, `actions/setup-node@v6`, `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`, replacing the `node20` `@v4`/`@v3` tags GitHub is retiring. `docs/UPSTREAMS.md` names the new tags. *After public release*
 
 **Added**
+- User docs on the docs site, [receipts.ai-automation-tools.dev/docs](https://receipts.ai-automation-tools.dev/docs/): Install, Check an overview, and Limits and troubleshooting. The README's build-and-load and "Use it" steps moved there, leaving a quick start and a table of the pages; the privacy statement, permissions table, accuracy table and Won't list stay in the README. `AGENTS.md` has a *Docs site* section with the page map. *After public release*
 - A Firefox build: `npm run build` also writes `dist/firefox/`, the same extension with the manifest Firefox 142+ takes (an event-page background, a gecko add-on ID, no data collection declared). The test that fails on any request to a page the overview doesn't cite runs over it too. Load it from `about:debugging`; it hasn't been tried in a real Firefox yet. *After public release*
 - Roadmap: **Say when a cited page is paywalled**, at the end of the next slices. From the 2026-11-27 roadmap refresh: since May 2026 Google flags and surfaces links from publications a user subscribes to in AI Overviews, and Receipts reads every cited page logged out, so a claim on a paywalled page reads `not located` with no hint why. *After public release*
 
