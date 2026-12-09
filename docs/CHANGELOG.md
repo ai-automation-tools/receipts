@@ -18,6 +18,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 - `CLAUDE.md` is gone: Claude Code reads `AGENTS.md` directly.
 
 **Changed**
+- Upstream check (2026-12-09): every row of `docs/UPSTREAMS.md` that can be read from here was checked; queued moving the dev tooling to ESLint 10 and globals 17 (a roadmap item). The Google markup, outbound link and cited-page rows can't be read from an unattended run and stay unchecked.
 - CI and Pages run on Node 24 actions: `actions/checkout@v6`, `actions/setup-node@v6`, `actions/upload-pages-artifact@v5` and `actions/deploy-pages@v5`, replacing the `node20` `@v4`/`@v3` tags GitHub is retiring. `docs/UPSTREAMS.md` names the new tags. *After public release*
 
 **Added**
